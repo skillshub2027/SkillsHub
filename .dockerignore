@@ -1,0 +1,16 @@
+node_modules
+.next
+.git
+.env
+.env.local
+.env.*.local
+.venv
+.idea
+__pycache__
+main.py
+*.pdf
+docs
+deploy
+README.md
+npm-debug.log*
+data

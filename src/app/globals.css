@@ -1,0 +1,462 @@
+@import "tailwindcss";
+
+/* The repository still holds the original Python virtualenv; keep Tailwind out of it. */
+@source not "../../.venv";
+
+/*
+ * Skills Hub design tokens (v2).
+ * The azure is the logo's blue. The dark surfaces are that same blue taken
+ * down to near-black, so the logo's white lockup and its circuit traces can
+ * glow on them. Light surfaces carry a faint blue tint to stay in the family.
+ */
+@theme {
+  --color-azure: #0e77ea; /* logo blue */
+  --color-azure-deep: #0a5fc2; /* buttons and links on light (AA) */
+  --color-azure-dark: #084a99;
+  --color-azure-bright: #5aaeff; /* accents and links on dark */
+  --color-sky: #e6f1fe; /* azure tint */
+  --color-night: #060e1c; /* deepest dark surface */
+  --color-ink: #0b1526; /* headings and body text; dark cards */
+  --color-charcoal: #414d60; /* secondary text */
+  --color-mute: #5e6a7d; /* tertiary text (AA on white and mist) */
+  --color-chalk: #f3f7fd; /* mist: the light alternate surface */
+  --color-chalk-deep: #e2ebf7;
+  --color-line: #e1e8f1;
+  --color-paper: #ffffff;
+  --color-alert: #b3261e;
+  --color-ok: #14784a;
+
+  --font-sans: var(--font-body), "Segoe UI", Arial, sans-serif;
+  --font-display: var(--font-display-face), var(--font-body), "Segoe UI", Arial, sans-serif;
+
+  --breakpoint-nav: 74rem; /* where the full navigation fits */
+
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --shadow-card: 0 1px 2px rgba(11, 21, 38, 0.04), 0 12px 32px -12px rgba(11, 21, 38, 0.12);
+  --shadow-lift: 0 2px 4px rgba(11, 21, 38, 0.05), 0 28px 56px -20px rgba(10, 95, 194, 0.32);
+  --shadow-glow: 0 0 0 1px rgba(90, 174, 255, 0.25), 0 18px 60px -18px rgba(14, 119, 234, 0.7);
+
+  --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;
+  --animate-float: float 7s ease-in-out infinite;
+}
+
+:root {
+  --header-h: 5.5rem;
+  interpolate-size: allow-keywords;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: calc(var(--header-h) + 1rem);
+    -webkit-text-size-adjust: 100%;
+    background: var(--color-night);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--color-azure);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-azure-deep);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  .on-dark :focus-visible,
+  .on-dark:focus-visible {
+    outline-color: #fff;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+}
+
+/* ── Layout ─────────────────────────────────────────────────────────────── */
+
+@utility shell {
+  width: 100%;
+  max-width: 84rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4.5vw, 3.5rem);
+}
+
+@utility band {
+  padding-block: clamp(4.5rem, 9vw, 8.5rem);
+}
+
+@utility band-tight {
+  padding-block: clamp(3.5rem, 6vw, 5.5rem);
+}
+
+/* ── Type: Outfit for display (it shares the wordmark's round geometry),
+      Plus Jakarta Sans for reading. ─────────────────────────────────────── */
+
+@utility t-display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2.85rem, 7.4vw, 6.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+
+@utility t-h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2.5rem, 5.6vw, 4.75rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+
+@utility t-h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.028em;
+}
+
+@utility t-h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.35rem, 2vw, 1.7rem);
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+
+@utility t-h4 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.1875rem;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+}
+
+@utility t-lead {
+  font-size: clamp(1.125rem, 1.5vw, 1.3125rem);
+  line-height: 1.55;
+}
+
+@utility t-fact {
+  font-weight: 600;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  letter-spacing: 0.005em;
+}
+
+@utility t-small {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+/* Azure-to-bright gradient lettering for the emphasised half of a headline. */
+@utility text-glow {
+  background-image: linear-gradient(100deg, #5aaeff 0%, #0e77ea 55%, #7cc4ff 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+/* ── Surfaces ───────────────────────────────────────────────────────────── */
+
+/* Dark sections: near-black with two soft azure light sources. */
+@utility surface-night {
+  background-color: var(--color-night);
+  background-image:
+    radial-gradient(60rem 36rem at 85% -10%, rgba(14, 119, 234, 0.34), transparent 62%),
+    radial-gradient(44rem 30rem at -10% 110%, rgba(14, 119, 234, 0.2), transparent 60%);
+  color: #fff;
+}
+
+/* A fine dot grid, like a circuit board seen from a distance. */
+@utility dot-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse 90% 80% at 50% 40%, #000 30%, transparent 78%);
+}
+
+@utility surface-azure {
+  background-color: var(--color-azure-deep);
+  background-image:
+    radial-gradient(40rem 26rem at 100% 0%, rgba(124, 196, 255, 0.5), transparent 60%),
+    linear-gradient(135deg, #0e77ea 0%, #0a5fc2 45%, #083f86 100%);
+  color: #fff;
+}
+
+@utility card {
+  border-radius: 1.5rem;
+  background: #fff;
+  border: 1px solid var(--color-line);
+  box-shadow: var(--shadow-card);
+}
+
+/* Frosted panel for dark surfaces. */
+@utility glass {
+  border-radius: 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* Kept so older markup that asked for the diagonal cut still gets a shape. */
+@utility slope-fall {
+  border-radius: 1.75rem;
+}
+
+@utility slope-rise {
+  border-radius: 1.75rem;
+}
+
+/* The ring that ends each circuit trace in the logo. */
+@utility node {
+  display: inline-block;
+  flex: none;
+  width: 0.7em;
+  height: 0.7em;
+  border: 0.17em solid var(--color-azure);
+  border-radius: 999px;
+}
+
+/* ── Links ──────────────────────────────────────────────────────────────── */
+
+@utility link {
+  color: var(--color-azure-deep);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.25em;
+  transition: text-decoration-color 0.2s, color 0.2s;
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* ── Accordions (native <details>) ──────────────────────────────────────── */
+
+details.acc::details-content {
+  block-size: 0;
+  overflow: clip;
+  transition:
+    block-size 0.42s var(--ease-out-quint),
+    content-visibility 0.42s allow-discrete;
+}
+
+details.acc[open]::details-content {
+  block-size: auto;
+}
+
+details.acc > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+details.acc > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.acc .acc-icon {
+  transition:
+    transform 0.35s var(--ease-out-quint),
+    background-color 0.25s,
+    color 0.25s;
+}
+
+details.acc[open] .acc-icon {
+  transform: rotate(45deg);
+  background: var(--color-azure-deep);
+  color: #fff;
+}
+
+/* ── Mobile menu (native <dialog>) ──────────────────────────────────────── */
+
+dialog.menu {
+  opacity: 0;
+  clip-path: circle(0% at calc(100% - 3rem) 3rem);
+  transition:
+    opacity 0.3s ease,
+    clip-path 0.6s var(--ease-out-quint),
+    overlay 0.6s allow-discrete,
+    display 0.6s allow-discrete;
+}
+
+dialog.menu[open] {
+  opacity: 1;
+  clip-path: circle(150% at calc(100% - 3rem) 3rem);
+}
+
+@starting-style {
+  dialog.menu[open] {
+    opacity: 0;
+    clip-path: circle(0% at calc(100% - 3rem) 3rem);
+  }
+}
+
+dialog.menu::backdrop {
+  background: transparent;
+}
+
+dialog.menu[open] .menu-item {
+  animation: rise-in 0.7s var(--ease-out-quint) both;
+  animation-delay: calc(0.12s + var(--i, 0) * 0.05s);
+}
+
+/* Pages with a fixed mobile call-to-action bar: keep the end of the footer clear of it. */
+@media (width < 64rem) {
+  body:has([data-sticky-cta]) footer {
+    padding-bottom: 5rem;
+  }
+}
+
+/* ── Motion ─────────────────────────────────────────────────────────────── */
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(2.5rem) scale(0.97);
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes trace-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* A short bright dash that runs the length of a trace, like a signal. */
+@keyframes trace-pulse {
+  from {
+    stroke-dashoffset: 1.12;
+  }
+  to {
+    stroke-dashoffset: -0.12;
+  }
+}
+
+@keyframes node-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+}
+
+@keyframes ping-soft {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+@utility rise-in {
+  animation: rise-in 0.9s var(--ease-out-quint) both;
+  animation-delay: var(--delay, 0s);
+}
+
+@utility panel-in {
+  animation: panel-in 1.1s var(--ease-out-quint) both;
+  animation-delay: var(--delay, 0s);
+}
+
+.trace-path {
+  stroke-dasharray: 1;
+  animation: trace-draw 2.2s var(--ease-out-quint) both;
+  animation-delay: var(--delay, 0.2s);
+}
+
+.trace-signal {
+  stroke-dasharray: 0.12 1;
+  stroke-dashoffset: 1.12;
+  animation: trace-pulse var(--speed, 5s) linear infinite;
+  animation-delay: var(--delay, 2s);
+}
+
+.trace-node {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: node-pop 0.6s var(--ease-out-quint) both;
+  animation-delay: var(--delay, 1.6s);
+}
+
+.ping-soft {
+  animation: ping-soft 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .trace-signal {
+    display: none;
+  }
+}
