@@ -28,6 +28,8 @@ jobs:
   deploy:
     needs: check
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    # Secrets live in this environment; a required reviewer on it approves each deploy.
+    environment: production
     runs-on: ubuntu-latest
     # Onee deploy at a time; a newer push waits instead of overlapping.
     concurrency:
