@@ -3,7 +3,8 @@
 #
 # It is the forced command of the GitHub Actions SSH key (see docs/DEPLOYMENT.md), so it
 # ignores anything the client asks to run and only reads a .tar.gz of the source on stdin.
-# .env and data/ are never touched. If the build fails, the running site is left as it was.
+# .env and data/ are never touched. The compose file is the server-owned /opt/skills-hub-deploy/docker-compose.yml,
+# never the one in the archive. If the build fails, the running site is left as it was.
 set -euo pipefail
 
 APP_DIR=/var/www/skills-hub
@@ -22,11 +23,11 @@ else
   cp -a "$STAGE"/. "$APP_DIR"/
 fi
 
-cd "$APP_DIR"
+COMPOSE=(docker compose --project-directory "$APP_DIR" -f /opt/skills-hub-deploy/docker-compose.yml)
 echo "==> Building"
-docker compose build
+"${COMPOSE[@]}" build
 echo "==> Restarting"
-docker compose up -d
+"${COMPOSE[@]}" up -d
 
 echo "==> Waiting for the site"
 for _ in $(seq 1 30); do

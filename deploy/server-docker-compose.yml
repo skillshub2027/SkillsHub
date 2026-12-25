@@ -1,0 +1,37 @@
+# Server-owned compose file for Skills Hub Academy. Install as
+# /opt/skills-hub-deploy/docker-compose.yml (root-owned, outside the deployed folder).
+#
+# deploy-skillshub.sh uses THIS file and ignores docker-compose.yml from pushed code, so
+# whoever can push cannot change mounts, ports, user or privileges of the container.
+name: skills-hub
+services:
+  web:
+    build:
+      context: /var/www/skills-hub
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL}
+        NEXT_PUBLIC_WHATSAPP_NUMBER: ${NEXT_PUBLIC_WHATSAPP_NUMBER:-}
+    image: skills-hub-web
+    container_name: skills-hub-web
+    restart: always
+    ports:
+      - "127.0.0.1:3017:3000"
+    env_file: /var/www/skills-hub/.env
+    volumes:
+      # The only host path the container can see: admin edits and uploaded photos.
+      - /var/www/skills-hub/data:/app/data
+    user: "1000:1000"
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /app/.next/cache
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 256
+    mem_limit: 768m
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/robots.txt"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

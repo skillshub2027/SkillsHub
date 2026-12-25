@@ -83,3 +83,16 @@ One-time setup:
    - `DEPLOY_USER`: `root` (the account that owns the authorized_keys line)
    - `DEPLOY_KNOWN_HOSTS`: output of `ssh-keyscan -t ed25519 84.21.171.11`
 5. Delete the local `skillshub_deploy` files. In GitHub, protect `master` (require pull requests) so only reviewed code deploys.
+
+## Keeping the server safe from whoever can push
+
+- The deploy key can only run `/usr/local/bin/deploy-skillshub.sh`, which lives on the server (a pusher cannot change it).
+- The script builds with the **server-owned** `/opt/skills-hub-deploy/docker-compose.yml` (copy in `deploy/server-docker-compose.yml`),
+  never the `docker-compose.yml` in pushed code. The container runs as uid 1000, read-only, with no capabilities, no privilege
+  escalation, and memory/process limits. Its only host path is `data/`. To change these settings, edit the server file as root.
+- In GitHub, the deploy job uses the `production` environment. Move the four `DEPLOY_*` secrets into it
+  (Settings → Environments → production) and add yourself as **required reviewer**, so no deploy (and no workflow change that tries
+  to read the key) runs without your approval.
+- Protect `master` (Settings → Branches): require a pull request, require approval and **Require review from Code Owners**
+  (`.github/CODEOWNERS`), and do not allow bypass.
+- Remaining risk: approved site code runs inside the container and can read `.env` and `data/`. Review pushes accordingly.

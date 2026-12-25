@@ -1,0 +1,9 @@
+# Changes to anything that controls how the site is built or deployed need the owner's review
+# (enable "Require review from Code Owners" in the branch protection rule for master).
+/.github/        @skillshub2027
+/deploy/         @skillshub2027
+/Dockerfile      @skillshub2027
+/docker-compose.yml @skillshub2027
+/next.config.ts  @skillshub2027
+/package.json    @skillshub2027
+/package-lock.json @skillshub2027
