@@ -57,3 +57,29 @@ curl -I https://skills-hub-academy.com
 - The server hosts many other sites. Only the paths in the table above belong to this one.
 - nginx passes the visitor's address as `X-Real-IP`, which the enquiry rate limit uses.
 - While `contentMode` is `"demo"` in `src/content/site.ts`, `robots.txt` blocks all crawlers.
+
+## Automatic deploy (GitHub Actions)
+
+Every push to `master` runs `.github/workflows/deploy.yml`: audit, typecheck, lint and build, then it streams the source to the
+server, where `deploy/deploy-skillshub.sh` unpacks it, rebuilds and restarts the container. Pull requests only run the checks.
+Developers need no server access; they only push to GitHub.
+
+One-time setup:
+
+1. **Install the script on the server**
+   ```bash
+   scp deploy/deploy-skillshub.sh root@84.21.171.11:/usr/local/bin/deploy-skillshub.sh
+   ssh root@84.21.171.11 'chmod 755 /usr/local/bin/deploy-skillshub.sh'
+   ```
+2. **Create a key used only for this** (on your machine): `ssh-keygen -t ed25519 -N "" -f skillshub_deploy -C skillshub-deploy`
+3. **Authorise it on the server, limited to the script**, by adding one line to `/root/.ssh/authorized_keys`:
+   ```
+   restrict,command="/usr/local/bin/deploy-skillshub.sh" ssh-ed25519 AAAA...contents-of-skillshub_deploy.pub skillshub-deploy
+   ```
+   The key can run nothing else: no shell, no forwarding, no other projects.
+4. **Add repository secrets** (GitHub → Settings → Secrets and variables → Actions):
+   - `DEPLOY_SSH_KEY`: contents of the private file `skillshub_deploy`
+   - `DEPLOY_HOST`: `84.21.171.11`
+   - `DEPLOY_USER`: `root` (the account that owns the authorized_keys line)
+   - `DEPLOY_KNOWN_HOSTS`: output of `ssh-keyscan -t ed25519 84.21.171.11`
+5. Delete the local `skillshub_deploy` files. In GitHub, protect `master` (require pull requests) so only reviewed code deploys.
